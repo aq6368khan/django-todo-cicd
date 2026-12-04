@@ -2,6 +2,38 @@ pipeline {
   agent any
 
   stages {
+    stage('Code Checkout') {
+      steps {
+        echo '========== CODE CHECKOUT =========='
+        script {
+          def checkoutInfo = checkout scm
+          withEnv(["CHECKOUT_BRANCH=${checkoutInfo.GIT_BRANCH ?: env.BRANCH_NAME ?: 'develop'}"]) {
+            sh '''
+              set -eu
+              echo "Repository Name:"
+              basename -s .git "$(git remote get-url origin)"
+
+              echo "Remote Repository URL:"
+              git remote get-url origin
+
+              echo "Current Git Branch:"
+              branch="$(git symbolic-ref --quiet --short HEAD || true)"
+              if [ -z "$branch" ]; then
+                branch="${CHECKOUT_BRANCH#origin/}"
+              fi
+              printf '%s\n' "$branch"
+
+              echo "Workspace Files and Directories:"
+              ls -la
+
+              echo "Jenkins Workspace:"
+              pwd
+            '''
+          }
+        }
+      }
+    }
+
       stage('Build') {
       agent {
         docker { image 'django:latest' }

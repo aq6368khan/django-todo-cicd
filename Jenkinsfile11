@@ -48,7 +48,7 @@ pipeline {
     stage('Deploy') {
       steps {
         // Build the image
-        sh 'docker build -t todo .'
+        sh 'docker build -f Dockerfile_DOES_NOT_EXIST -t todo .'
         
         // Run the container with a specific name (e.g., 'todo_container')
         sh 'docker run -d -p 8100:8000 --name todo_container todo'
